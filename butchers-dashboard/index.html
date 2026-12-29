@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
-    .wrap { max-width: 760px; margin: 0 auto; }
+    .wrap { max-width: 780px; margin: 0 auto; }
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .status { font-size: 13px; color: #94a3b8; }
     .btn-sound { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
@@ -19,6 +19,9 @@
     .buy-bg { background: #16a34a; color: #fff; }
     .sell-bg { background: #dc2626; color: #fff; }
     .ev-bg { background: #334155; color: #f8fafc; }
+    .atr-bar { background: #0f172a; border: 1px solid #0284c7; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .atr-val { font-size: 18px; font-weight: 700; color: #38bdf8; direction: ltr; }
+    .atm-pill { background: #0284c7; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; direction: ltr; }
     .action-box { background: #0f172a; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 17px; font-weight: 600; color: #facc15; }
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .field { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
@@ -48,6 +51,15 @@
         <span class="badge ev-bg" id="sideBadge">-</span>
         <span class="status" id="metaTxt"></span>
       </div>
+
+      <div class="atr-bar" id="atrBar">
+        <div>
+          <span class="status" style="color:#bae6fd;">ATR 5M נוכחי: </span>
+          <span class="atr-val" id="vAtr5m">-</span>
+        </div>
+        <span class="atm-pill" id="vAtmRec">ATM: -</span>
+      </div>
+
       <div class="action-box" id="actionTxt">המתן לאיתות חדש מ-TradingView</div>
       <div class="grid">
         <div class="field">
@@ -77,6 +89,7 @@
           <th>אירוע</th>
           <th>כיוון</th>
           <th>אסטרטגיה</th>
+          <th>ATR 5M</th>
           <th>Entry</th>
           <th>SL</th>
           <th>TP1</th>
@@ -123,6 +136,21 @@
       });
     }
 
+    function getAtmRecommendation(atr, symbol) {
+      if (atr === null || atr === undefined || isNaN(Number(atr))) return "ATM: -";
+      const val = Number(atr);
+      const isMnq = !symbol || symbol.toUpperCase().includes("MNQ");
+      if (isMnq) {
+        if (val <= 22) return "ATM: MNQ_ATR_LOW_20";
+        if (val <= 38) return "ATM: MNQ_ATR_MID_35";
+        return "ATM: MNQ_ATR_HIGH_55";
+      } else {
+        if (val <= 6) return "ATM: MES_ATR_LOW";
+        if (val <= 12) return "ATM: MES_ATR_MID";
+        return "ATM: MES_ATR_HIGH";
+      }
+    }
+
     function getActionText(s) {
       if (!s) return "המתן לאיתות חדש";
       if (s.event === "ENTRY") return s.side === "BUY" ? "פתח עסקת קנייה (LONG) עם ATM" : "פתח עסקת מכירה (SHORT) עם ATM";
@@ -152,6 +180,10 @@
         document.getElementById("metaTxt").textContent = `${s.symbol} | ${s.strategy} | ${t}`;
         document.getElementById("actionTxt").textContent = getActionText(s);
 
+        const atrVal = s.atr5m ?? s.atr ?? null;
+        document.getElementById("vAtr5m").textContent = atrVal !== null ? Number(atrVal).toFixed(2) : "-";
+        document.getElementById("vAtmRec").textContent = getAtmRecommendation(atrVal, s.symbol);
+
         document.getElementById("vEntry").textContent = s.entry ?? "-";
         document.getElementById("vSl").textContent = s.sl ?? "-";
         document.getElementById("vTp1").textContent = s.tp1 ?? "-";
@@ -159,18 +191,21 @@
       }
 
       const tbody = document.getElementById("histBody");
-      tbody.innerHTML = (data.history || []).map(r => `
+      tbody.innerHTML = (data.history || []).map(r => {
+        const rowAtr = r.atr5m ?? r.atr ?? null;
+        return `
         <tr>
           <td>${new Date(r.receivedAt).toLocaleTimeString("he-IL")}</td>
           <td>${r.event}</td>
           <td style="color:${r.side === "BUY" ? "#4ade80" : "#f87171"};font-weight:700;">${r.side}</td>
           <td>${r.strategy}</td>
+          <td dir="ltr" style="color:#38bdf8;">${rowAtr !== null ? Number(rowAtr).toFixed(2) : "-"}</td>
           <td dir="ltr">${r.entry ?? "-"}</td>
           <td dir="ltr">${r.sl ?? "-"}</td>
           <td dir="ltr">${r.tp1 ?? "-"}</td>
           <td dir="ltr">${r.tp2 ?? "-"}</td>
-        </tr>
-      `).join("");
+        </tr>`;
+      }).join("");
     }
 
     async function poll() {
