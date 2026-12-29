@@ -34,6 +34,7 @@ export default async (req) => {
       side: signal.side || snap.side || "-",
       symbol: signal.symbol || "-",
       timeframe: signal.timeframe || "1",
+      atr5m: signal.atr5m ?? null,
       entry: snap.entry ?? null,
       sl: snap.smart_sl ?? snap.first_sl ?? null,
       tp1: snap.tp1 ?? null,
