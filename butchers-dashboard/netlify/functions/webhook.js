@@ -9,7 +9,7 @@ export default async (req) => {
     const rawBody = await req.text();
     const outer = JSON.parse(rawBody);
 
-    // 1. העברה אוטומטית גם ל-Discord הקיים (אם מוגדר משתנה סביבה DISCORD_WEBHOOK_URL)
+    // 1. העברה אוטומטית גם ל-Discord הקיים
     const discordUrl = process.env.DISCORD_WEBHOOK_URL;
     if (discordUrl) {
       await fetch(discordUrl, {
@@ -19,10 +19,20 @@ export default async (req) => {
       }).catch((err) => console.error("Discord forward error:", err));
     }
 
-    // 2. פענוח ה-JSON הפנימי מתוך ה-Discord Embed של Pine Script
+    // 2. פענוח JSON פנימי מתוך Embed או content
     let signal = outer;
     if (outer?.embeds?.[0]?.description) {
       signal = JSON.parse(outer.embeds[0].description);
+    } else if (outer?.content && outer.content.trim().startsWith("{")) {
+      signal = JSON.parse(outer.content);
+    }
+
+    // סינון הודעות WAIT של דקה-בדקה
+    if (signal?.side === "WAIT" && signal?.strategy === "PDRA_EXTREME") {
+      return new Response(JSON.stringify({ ok: true, skipped: "WAIT" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     const snap = signal?.arrow_snapshots?.PRIMARY || {};
@@ -34,17 +44,26 @@ export default async (req) => {
       side: signal.side || snap.side || "-",
       symbol: signal.symbol || "-",
       timeframe: signal.timeframe || "1",
-      atr5m: signal.atr5m ?? null,
+      atr5m: signal.atr5m ?? signal?.candle?.atr5m ?? null,
       entry: snap.entry ?? null,
       sl: snap.smart_sl ?? snap.first_sl ?? null,
       tp1: snap.tp1 ?? null,
+      goldTp: signal.gold_tp ?? snap.gold_tp ?? null,
       tp2: snap.tp2 ?? null,
       tp3: snap.tp3 ?? null,
       tp1Hit: Boolean(snap.tp2_hit),
+      tp2Reached: Boolean(signal.tp2_reached || snap.tp3_hit || signal.event === "TP2_HIT"),
+      tp3Reached: Boolean(signal.tp3_reached || signal.event === "TP3_HIT"),
       invalidated: Boolean(snap.invalidated),
+      // נתוני מזג אוויר/דירוג אם מגיעים מהאינדיקטור
+      weather: signal.weather || "NORMAL", // SUNNY | NORMAL | STORM
+      alignCount: Number.isFinite(Number(signal.align_count)) ? Number(signal.align_count) : 2,
+      atEdge: Boolean(signal.at_edge ?? true),
+      tooExtended: Boolean(signal.too_extended ?? false),
+      flowQuality: signal.flow_quality || "NEUTRAL", // REAL | WEAK | FAKE | NEUTRAL
+      exitPrice: signal.exit_price ?? null,
     };
 
-    // 3. שמירה ב-Netlify Blobs (איתות אחרון + היסטוריה של 20 אחרונים)
     const store = getStore("signals");
     let history = [];
     try {
@@ -53,7 +72,7 @@ export default async (req) => {
     } catch (_) {}
 
     history.unshift(record);
-    history = history.slice(0, 20);
+    history = history.slice(0, 120);
 
     await store.setJSON("latest", record);
     await store.setJSON("history", history);
