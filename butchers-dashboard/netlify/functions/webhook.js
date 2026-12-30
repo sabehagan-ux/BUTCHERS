@@ -35,6 +35,22 @@ export default async (req) => {
       });
     }
 
+    const store = getStore("signals");
+
+    // 3. עדכון מזג אוויר בלבד (כל 5 דקות) — לא נכנס לטבלת הטריידים
+    if (signal?.event === "WEATHER_UPDATE") {
+      await store.setJSON("weather", {
+        weather: signal.weather || "NORMAL",
+        alignCount: Number.isFinite(Number(signal.align_count)) ? Number(signal.align_count) : 2,
+        atr5m: signal.atr5m ?? null,
+        updatedAt: new Date().toISOString(),
+      });
+      return new Response(JSON.stringify({ ok: true, weather: signal.weather }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
     const snap = signal?.arrow_snapshots?.PRIMARY || {};
     const record = {
       id: signal.alert_id || String(Date.now()),
@@ -55,16 +71,14 @@ export default async (req) => {
       tp2Reached: Boolean(signal.tp2_reached || snap.tp3_hit || signal.event === "TP2_HIT"),
       tp3Reached: Boolean(signal.tp3_reached || signal.event === "TP3_HIT"),
       invalidated: Boolean(snap.invalidated),
-      // נתוני מזג אוויר/דירוג אם מגיעים מהאינדיקטור
-      weather: signal.weather || "NORMAL", // SUNNY | NORMAL | STORM
+      weather: signal.weather || "NORMAL",
       alignCount: Number.isFinite(Number(signal.align_count)) ? Number(signal.align_count) : 2,
       atEdge: Boolean(signal.at_edge ?? true),
       tooExtended: Boolean(signal.too_extended ?? false),
-      flowQuality: signal.flow_quality || "NEUTRAL", // REAL | WEAK | FAKE | NEUTRAL
+      flowQuality: signal.flow_quality || "NEUTRAL",
       exitPrice: signal.exit_price ?? null,
     };
 
-    const store = getStore("signals");
     let history = [];
     try {
       const existing = await store.get("history", { type: "json" });
