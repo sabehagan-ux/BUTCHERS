@@ -3,112 +3,280 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BUTCHERS Signals — NinjaTrader Web</title>
+  <title>BLUEFIN TUNA — MNQ, MES & HUNTERS</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
-    .wrap { max-width: 780px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    body { margin: 0; padding: 18px; background: #07111f; color: #f8fafc; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h2 { margin: 0; color: #38bdf8; letter-spacing: 0.4px; }
     .status { font-size: 13px; color: #94a3b8; }
-    .btn-sound { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
-    .card { background: #1e293b; border-radius: 14px; padding: 20px; border: 2px solid #334155; margin-bottom: 20px; }
-    .card.buy { border-color: #22c55e; }
-    .card.sell { border-color: #ef4444; }
-    .badge-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
-    .badge { padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 15px; }
-    .buy-bg { background: #16a34a; color: #fff; }
-    .sell-bg { background: #dc2626; color: #fff; }
-    .ev-bg { background: #334155; color: #f8fafc; }
-    .atr-bar { background: #0f172a; border: 1px solid #0284c7; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .atr-val { font-size: 18px; font-weight: 700; color: #38bdf8; direction: ltr; }
-    .atm-pill { background: #0284c7; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; direction: ltr; }
-    .action-box { background: #0f172a; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 17px; font-weight: 600; color: #facc15; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .field { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .label { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 4px; }
-    .val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
-    .copy-btn { background: #2563eb; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 8px 13px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn:hover { background: #334155; }
+    .btn-journal { background: #0369a1; border-color: #0ea5e9; color: #fff; }
+    .btn-export { background: #15803d; border-color: #22c55e; color: #fff; }
+
+    .settings-bar { background: #0f1c2e; border: 1px solid #1e3a5f; border-radius: 11px; padding: 10px 14px; margin-bottom: 12px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+    .settings-bar label { display: flex; align-items: center; gap: 6px; color: #cbd5e1; }
+    .settings-bar input, .settings-bar select { background: #07111f; border: 1px solid #334155; color: #f8fafc; border-radius: 6px; padding: 4px 8px; font-weight: 700; text-align: center; }
+    .settings-bar input { width: 68px; }
+
+    .weather-bar { background: #0f1c2e; border: 1px solid #1e3a5f; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .weather-pill { padding: 5px 12px; border-radius: 999px; font-weight: 800; font-size: 14px; }
+    .w-sunny { background: #065f46; color: #6ee7b7; border: 1px solid #10b981; }
+    .w-normal { background: #1e3a8a; color: #93c5fd; border: 1px solid #3b82f6; }
+    .w-storm { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
+    .atm-pill { background: #0284c7; color: #fff; padding: 5px 10px; border-radius: 7px; font-size: 13px; font-weight: 700; direction: ltr; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 90px; padding: 10px 14px; border-radius: 10px; border: 1px solid #1e3a5f; background: #0f1c2e; color: #cbd5e1; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .tab-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .tab-btn.hunters-tab.active { background: #0891b2; border-color: #22d3ee; color: #fff; }
+
+    .card { background: #0f1c2e; border-radius: 14px; padding: 18px; border: 3px solid #334155; margin-bottom: 18px; }
+    .card.fish-bluefin { border-color: #38bdf8; box-shadow: 0 0 22px rgba(56, 189, 248, 0.25); }
+    .card.fish-salmon { border-color: #22c55e; box-shadow: 0 0 18px rgba(34, 197, 94, 0.2); }
+    .card.fish-sardine { border-color: #facc15; box-shadow: 0 0 16px rgba(250, 204, 21, 0.2); }
+    .card.fish-puffer { border-color: #ef4444; box-shadow: 0 0 18px rgba(239, 68, 68, 0.25); }
+
+    .badge-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    .badge { padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 14px; }
+    .b-bluefin { background: #0284c7; color: #fff; }
+    .b-salmon { background: #16a34a; color: #fff; }
+    .b-sardine { background: #eab308; color: #0f172a; }
+    .b-puffer { background: #dc2626; color: #fff; }
+    .b-buy { background: #15803d; color: #fff; }
+    .b-sell { background: #b91c1c; color: #fff; }
+    .b-ev { background: #334155; color: #f8fafc; }
+
+    .tp2-banner { display: none; background: #581c87; border: 2px solid #c084fc; color: #f3e8ff; padding: 12px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 16px; font-weight: 800; text-align: center; }
+    .tp2-banner.show { display: block; }
+
+    .power-bar { background: #07111f; border: 1px solid #334155; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 15px; font-weight: 700; }
+    .action-box { background: #07111f; padding: 11px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 16px; font-weight: 700; color: #facc15; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .field { background: #07111f; border: 1px solid #1e3a5f; border-radius: 10px; padding: 11px; display: flex; justify-content: space-between; align-items: center; }
+    .field.gold-field { border-color: #eab308; background: rgba(234, 179, 8, 0.08); }
+    .label { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 3px; }
+    .val { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+    .copy-btn { background: #0284c7; color: #fff; border: none; padding: 9px 13px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
     .copy-btn.copied { background: #16a34a; }
-    table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 12px; overflow: hidden; font-size: 13px; }
-    th, td { padding: 10px; text-align: right; border-bottom: 1px solid #334155; }
-    th { background: #0f172a; color: #94a3b8; }
-    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #0f1c2e; border-radius: 12px; overflow: hidden; font-size: 13px; }
+    th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #1e3a5f; white-space: nowrap; }
+    th { background: #07111f; color: #94a3b8; }
+
+    /* Modal יומן עסקאות */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); z-index: 999; padding: 20px; overflow-y: auto; }
+    .modal-backdrop.open { display: flex; justify-content: center; align-items: flex-start; }
+    .modal { background: #0f1c2e; border: 1px solid #38bdf8; border-radius: 14px; max-width: 1020px; width: 100%; padding: 20px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #07111f; border: 1px solid #1e3a5f; border-radius: 10px; padding: 12px; text-align: center; }
+    .kpi .k-lbl { font-size: 12px; color: #94a3b8; }
+    .kpi .k-val { font-size: 20px; font-weight: 800; margin-top: 4px; direction: ltr; }
+    @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="header">
-      <div>
-        <h2 style="margin:0;">BUTCHERS + CLASSIC — לוח מסחר</h2>
+      <div class="brand">
+        <h2>🐋 BLUEFIN TUNA</h2>
         <div class="status" id="statusTxt">ממתין לאיתות הראשון...</div>
       </div>
-      <button class="btn-sound" id="soundBtn" onclick="toggleSound()">🔔 צליל: פועל</button>
+      <div class="header-actions">
+        <button class="btn btn-journal" onclick="openJournal()">📊 יומן עסקאות</button>
+        <button class="btn" id="soundBtn" onclick="toggleSound()">🔔 צליל: פועל</button>
+      </div>
     </div>
 
+    <div class="settings-bar">
+      <label>עדיפות ראשית:
+        <select id="prioritySelect" onchange="saveSettings()">
+          <option value="HUNTERS">HUNTERS (ברירת מחדל)</option>
+          <option value="SCORE">לפי הציון הגבוה</option>
+        </select>
+      </label>
+      <label>חוזים (כוח מלא): <input type="number" id="fullContracts" min="1" step="1" value="6" onchange="saveSettings()" /></label>
+      <label>עמלה לחוזה לצד ($): <input type="number" id="feePerSide" min="0" step="0.05" value="1.0" onchange="saveSettings()" /></label>
+      <label>מקס' סיכון ($): <input type="number" id="maxRiskUsd" min="10" step="10" value="300" onchange="saveSettings()" /></label>
+    </div>
+
+    <div class="weather-bar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="weather-pill w-normal" id="weatherPill">🌤️ יום רגיל</span>
+        <span class="status" style="color:#bae6fd;">אישורי כיוון: <strong id="alignTxt">-</strong></span>
+        <span class="status" style="color:#bae6fd;">ATR 5M: <strong id="vAtr5m" dir="ltr">-</strong></span>
+      </div>
+      <span class="atm-pill" id="vAtmRec">ATM: -</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-ALL" onclick="setTab('ALL')">הכל</button>
+      <button class="tab-btn" id="tab-MNQ" onclick="setTab('MNQ')">MNQ</button>
+      <button class="tab-btn" id="tab-MES" onclick="setTab('MES')">MES</button>
+      <button class="tab-btn hunters-tab" id="tab-HUNTERS" onclick="setTab('HUNTERS')">HUNTERS</button>
+    </div>
+
+    <!-- לוח ראשי -->
     <div class="card" id="mainCard">
       <div class="badge-row">
-        <span class="badge ev-bg" id="evBadge">ממתין</span>
-        <span class="badge ev-bg" id="sideBadge">-</span>
+        <span class="badge b-ev" id="fishBadge">ממתין</span>
+        <span class="badge b-ev" id="scoreBadge">0/100</span>
+        <span class="badge b-ev" id="evBadge">-</span>
+        <span class="badge b-ev" id="sideBadge">-</span>
+        <span class="badge b-ev" id="hunterStatusBadge">לא בעסקת HUNTERS</span>
         <span class="status" id="metaTxt"></span>
       </div>
 
-      <div class="atr-bar" id="atrBar">
-        <div>
-          <span class="status" style="color:#bae6fd;">ATR 5M נוכחי: </span>
-          <span class="atr-val" id="vAtr5m">-</span>
-        </div>
-        <span class="atm-pill" id="vAtmRec">ATM: -</span>
+      <div class="tp2-banner" id="tp2Banner">
+        🎯 הגיע ליעד (TP2) — מומלץ לא להיכנס שוב לטרייד הזה
+      </div>
+
+      <div class="power-bar">
+        <span id="powerTxt">חוזים מומלצים: -</span>
+        <span id="riskTxt" dir="ltr" style="color:#38bdf8;">סיכון משוער: -</span>
       </div>
 
       <div class="action-box" id="actionTxt">המתן לאיתות חדש מ-TradingView</div>
+
       <div class="grid">
         <div class="field">
-          <div><span class="label">כניסה (ENTRY)</span><span class="val" id="vEntry">-</span></div>
+          <div><span class="label" id="lblEntry">כניסה (ENTRY)</span><span class="val" id="vEntry">-</span></div>
           <button class="copy-btn" onclick="copyVal('vEntry', this)">Copy</button>
         </div>
         <div class="field">
-          <div><span class="label">סטופ לוס (SL)</span><span class="val" id="vSl" style="color:#f87171;">-</span></div>
+          <div><span class="label" id="lblSl">סטופ לוס / TS</span><span class="val" id="vSl" style="color:#f87171;">-</span></div>
           <button class="copy-btn" onclick="copyVal('vSl', this)">Copy</button>
         </div>
         <div class="field">
-          <div><span class="label">יעד 1 (TP1)</span><span class="val" id="vTp1" style="color:#2dd4bf;">-</span></div>
+          <div><span class="label" id="lblTp1">יעד 1 (TP1)</span><span class="val" id="vTp1" style="color:#2dd4bf;">-</span></div>
           <button class="copy-btn" onclick="copyVal('vTp1', this)">Copy</button>
         </div>
-        <div class="field">
-          <div><span class="label">יעד 2 (TP2)</span><span class="val" id="vTp2" style="color:#c084fc;">-</span></div>
+        <div class="field gold-field">
+          <div><span class="label" style="color:#fde047;">GOLD TP (דשדוש — 0.5 ATR)</span><span class="val" id="vGoldTp" style="color:#facc15;">-</span></div>
+          <button class="copy-btn" onclick="copyVal('vGoldTp', this)">Copy</button>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <div><span class="label" id="lblTp2">יעד 2 / 3 (מסלול מעל 1 ATR)</span><span class="val" id="vTp2" style="color:#c084fc;">-</span></div>
           <button class="copy-btn" onclick="copyVal('vTp2', this)">Copy</button>
         </div>
       </div>
     </div>
 
-    <h3 style="margin: 0 0 10px 0; font-size: 15px; color: #cbd5e1;">היסטוריית איתותים אחרונים</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>שעה</th>
-          <th>אירוע</th>
-          <th>כיוון</th>
-          <th>אסטרטגיה</th>
-          <th>ATR 5M</th>
-          <th>Entry</th>
-          <th>SL</th>
-          <th>TP1</th>
-          <th>TP2</th>
-        </tr>
-      </thead>
-      <tbody id="histBody"></tbody>
-    </table>
+    <!-- לוח משני: מציג תמיד את כל הטריידים במקביל -->
+    <h3 style="margin: 0 0 8px 0; font-size: 15px; color: #cbd5e1;">לוח משני — כל הטריידים במקביל (תמיד פתוח)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>שעה</th>
+            <th>סימול</th>
+            <th>דג</th>
+            <th>ציון</th>
+            <th>אסטרטגיה</th>
+            <th>אירוע</th>
+            <th>כיוון</th>
+            <th>חוזים</th>
+            <th>Entry</th>
+            <th>SL / TS</th>
+            <th>TP1 / TP2</th>
+            <th>GOLD TP</th>
+            <th>TP2 / TP3</th>
+          </tr>
+        </thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- חלון יומן עסקאות -->
+  <div class="modal-backdrop" id="journalModal" onclick="if(event.target===this) closeJournal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="margin:0;color:#38bdf8;">📊 יומן עסקאות וביצועים (לפי ההגדרות שלך)</h3>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-export" onclick="exportCSV()">📥 ייצוא ל-Excel (CSV)</button>
+          <button class="btn" onclick="closeJournal()">סגור ✕</button>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="k-lbl">סה"כ עסקאות סגורות</div><div class="k-val" id="jCount">0</div></div>
+        <div class="kpi"><div class="k-lbl">אחוז הצלחה</div><div class="k-val" id="jWinRate" style="color:#38bdf8;">0%</div></div>
+        <div class="kpi"><div class="k-lbl">רווח / הפסד נטו</div><div class="k-val" id="jNet">$0</div></div>
+        <div class="kpi"><div class="k-lbl">סה"כ עמלות</div><div class="k-val" id="jFees" style="color:#fb923c;">$0</div></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>שעה</th>
+              <th>סימול</th>
+              <th>דג</th>
+              <th>ציון</th>
+              <th>אסטרטגיה</th>
+              <th>כיוון</th>
+              <th>חוזים</th>
+              <th>כניסה</th>
+              <th>יציאה</th>
+              <th>עמלה</th>
+              <th>רווח/הפסד נטו</th>
+            </tr>
+          </thead>
+          <tbody id="journalBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script>
     let lastId = null;
     let soundOn = true;
+    let activeTab = "ALL";
+    let lastData = { latest: null, history: [] };
+    let cachedTrades = [];
+
+    function loadSettings() {
+      const s = JSON.parse(localStorage.getItem("bft_settings") || "{}");
+      if (s.priority) document.getElementById("prioritySelect").value = s.priority;
+      if (s.fullContracts) document.getElementById("fullContracts").value = s.fullContracts;
+      if (s.feePerSide !== undefined) document.getElementById("feePerSide").value = s.feePerSide;
+      if (s.maxRiskUsd) document.getElementById("maxRiskUsd").value = s.maxRiskUsd;
+    }
+    function saveSettings() {
+      localStorage.setItem("bft_settings", JSON.stringify({
+        priority: document.getElementById("prioritySelect").value,
+        fullContracts: Number(document.getElementById("fullContracts").value) || 6,
+        feePerSide: Number(document.getElementById("feePerSide").value) || 0,
+        maxRiskUsd: Number(document.getElementById("maxRiskUsd").value) || 300,
+      }));
+      render(lastData);
+    }
+    function getSettings() {
+      return {
+        priority: document.getElementById("prioritySelect").value,
+        fullContracts: Math.max(1, Number(document.getElementById("fullContracts").value) || 6),
+        feePerSide: Math.max(0, Number(document.getElementById("feePerSide").value) || 0),
+        maxRiskUsd: Math.max(10, Number(document.getElementById("maxRiskUsd").value) || 300),
+      };
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      render(lastData);
+    }
 
     function toggleSound() {
       soundOn = !soundOn;
       document.getElementById("soundBtn").textContent = soundOn ? "🔔 צליל: פועל" : "🔕 צליל: כבוי";
     }
-
     function playBeep() {
       if (!soundOn) return;
       try {
@@ -118,7 +286,7 @@
         osc.frequency.setValueAtTime(880, ctx.currentTime);
         osc.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.18);
+        osc.stop(ctx.currentTime + 0.16);
       } catch (_) {}
     }
 
@@ -129,11 +297,74 @@
         const old = btn.textContent;
         btn.textContent = "הועתק!";
         btn.classList.add("copied");
-        setTimeout(() => {
-          btn.textContent = old;
-          btn.classList.remove("copied");
-        }, 1200);
+        setTimeout(() => { btn.textContent = old; btn.classList.remove("copied"); }, 1200);
       });
+    }
+
+    function pointValue(symbol) {
+      return (symbol || "").toUpperCase().includes("MES") ? 5.0 : 2.0;
+    }
+
+    // מנוע הציון ומיתוג הדגים (0–100)
+    function evaluateSignal(s, cfg) {
+      if (!s) return { score: 0, fish: "PUFFERFISH", label: "🐡 אבו נפחה רעיל", cls: "fish-puffer", badgeCls: "b-puffer", qty: 0, riskUsd: 0, isHalf: false };
+      let score = 0;
+
+      // 1. איכות איתות (35 נק')
+      const isHnt = s.strategy === "HUNTERS" || s.strategy === "GOLD" || s.strategy === "HUNTER";
+      if (isHnt && !s.tp2Reached) score += 35;
+      else if (isHnt && s.tp2Reached && !s.tp3Reached) score += 25;
+      else if (s.strategy === "CLASSIC_HA" || s.strategy === "SHNAYDEN") score += 20;
+      else score += 15;
+
+      // 2. מזג אוויר (25 נק')
+      const weather = (s.weather || "NORMAL").toUpperCase();
+      if (weather === "SUNNY") score += 25;
+      else if (weather === "NORMAL") score += 15;
+      else if (weather === "STORM" && s.atEdge) score += 10;
+
+      // 3. התלכדות כיוונים 0–4 (25 נק')
+      const align = Number.isFinite(Number(s.alignCount)) ? Number(s.alignCount) : 2;
+      if (align >= 4) score += 25;
+      else if (align === 3) score += 18;
+      else if (align === 2) score += 10;
+
+      // 4. זרימת כסף (15 נק')
+      const flow = (s.flowQuality || "NEUTRAL").toUpperCase();
+      if (flow === "REAL") score += 15;
+      else if (flow === "NEUTRAL" || flow === "WEAK") score += 8;
+
+      if (s.tooExtended) score -= 15;
+
+      // חוק סערה: רק מהקצה + לפחות 2/4 אישורים
+      let stormBlock = false;
+      if (weather === "STORM" && (!s.atEdge || align < 2)) {
+        stormBlock = true;
+        score = Math.min(score, 35);
+      }
+
+      score = Math.max(0, Math.min(100, score));
+
+      // חישוב דג וכמות חוזים
+      let fish = "PUFFERFISH", label = "🐡 PUFFERFISH (רעיל)", cls = "fish-puffer", badgeCls = "b-puffer", factor = 0;
+      if (!stormBlock && weather !== "STORM" && score >= 80) {
+        fish = "BLUEFIN TUNA"; label = "🐋 BLUEFIN TUNA"; cls = "fish-bluefin"; badgeCls = "b-bluefin"; factor = 1.0;
+      } else if (!stormBlock && weather !== "STORM" && score >= 60) {
+        fish = "SALMON"; label = "🐟 SALMON"; cls = "fish-salmon"; badgeCls = "b-salmon"; factor = 0.67;
+      } else if (!stormBlock && score >= 45) {
+        fish = "SARDINE"; label = "🐠 SARDINE"; cls = "fish-sardine"; badgeCls = "b-sardine"; factor = 0.5;
+      }
+
+      // חוק חצי כוח אחרי TP2/TP3
+      const isHalf = Boolean(s.tp2Reached || s.tp3Reached);
+      if (isHalf && factor > 0.5) factor = 0.5;
+
+      const qty = factor === 0 ? 0 : Math.max(1, Math.round(cfg.fullContracts * factor));
+      const pv = pointValue(s.symbol);
+      const dist = (s.entry !== null && s.sl !== null) ? Math.abs(Number(s.entry) - Number(s.sl)) : 0;
+      const riskUsd = Math.round(dist * pv * qty);
+
+      return { score, fish, label, cls, badgeCls, qty, riskUsd, isHalf };
     }
 
     function getAtmRecommendation(atr, symbol) {
@@ -151,61 +382,199 @@
       }
     }
 
-    function getActionText(s) {
+    function getActionText(s, ev) {
       if (!s) return "המתן לאיתות חדש";
-      if (s.event === "ENTRY") return s.side === "BUY" ? "פתח עסקת קנייה (LONG) עם ATM" : "פתח עסקת מכירה (SHORT) עם ATM";
-      if (s.event === "LIMIT_FILLED") return "פקודת ה-Limit נתפסה — העסקה פעילה";
-      if (s.event === "TP1_BE") return "TP1 פגע! הזז סטופ למחיר הכניסה (BE)";
-      if (s.event === "CANCEL") return "בטל את פקודת ה-Limit הממתינה ב-NinjaTrader";
-      if (s.event === "EXIT") return "העסקה נסגרה — ודא שאין פקודות פתוחות";
+      if (ev.fish === "PUFFERFISH") return "🐡 אבו נפחה רעיל — מומלץ לא לגעת בטרייד הזה!";
+      if (s.event === "TP2_HIT" || s.tp2Reached) return "🎯 הגיע ליעד (TP2) — העסקה הושלמה (חצי כוח בלבד להמשך)";
       if (s.event === "SL_TRAIL") return "עדכן Trailing Stop למחיר SL החדש";
-      return s.event;
+      if (s.event === "TP1_BE") return "TP1 פגע! הזז סטופ למחיר הכניסה (BE)";
+      if (s.event === "CANCEL") return "בטל את פקודת ה-Limit הממתינה";
+      if (s.event === "EXIT") return "העסקה נסגרה — ודא שאין פקודות פתוחות";
+      if (s.strategy === "HUNTERS") return s.side === "BUY" ? "חץ HUNTERS לונג — כניסה חצי נר, SL 2 נק' מתחת" : "חץ HUNTERS שורט — כניסה חצי נר, SL 2 נק' מעל";
+      if (s.event === "LIMIT_FILLED") return "פקודת ה-Limit נתפסה — העסקה פעילה";
+      return s.side === "BUY" ? "פתח עסקת קנייה (LONG) עם ATM" : "פתח עסקת מכירה (SHORT) עם ATM";
+    }
+
+    function matchTab(row) {
+      if (activeTab === "ALL") return true;
+      if (activeTab === "HUNTERS") return row.strategy === "HUNTERS" || row.strategy === "GOLD" || row.strategy === "HUNTER";
+      return (row.symbol || "").toUpperCase().includes(activeTab);
+    }
+
+    function pickMainSignal(list, cfg) {
+      if (!list.length) return null;
+      if (cfg.priority === "HUNTERS") {
+        const hntActive = list.find(r => (r.strategy === "HUNTERS" || r.strategy === "GOLD") && !r.tp2Reached && r.event !== "EXIT" && r.event !== "CANCEL");
+        if (hntActive) return hntActive;
+        const hntTp3 = list.find(r => (r.strategy === "HUNTERS" || r.strategy === "GOLD") && !r.tp3Reached && r.event !== "EXIT" && r.event !== "CANCEL");
+        if (hntTp3) return hntTp3;
+      }
+      return list[0];
     }
 
     function render(data) {
-      const s = data.latest;
+      lastData = data;
+      const cfg = getSettings();
+      const filtered = (data.history || []).filter(matchTab);
+      const s = pickMainSignal(filtered, cfg);
+
+      if (data.latest && lastId && lastId !== data.latest.id) playBeep();
+      if (data.latest) lastId = data.latest.id;
+
+      const card = document.getElementById("mainCard");
+      const tp2Banner = document.getElementById("tp2Banner");
+      const weatherPill = document.getElementById("weatherPill");
+
       if (s) {
-        if (lastId && lastId !== s.id) playBeep();
-        lastId = s.id;
+        const ev = evaluateSignal(s, cfg);
+        card.className = "card " + ev.cls;
 
-        const card = document.getElementById("mainCard");
-        card.className = "card " + (s.side === "BUY" ? "buy" : s.side === "SELL" ? "sell" : "");
+        const w = (s.weather || "NORMAL").toUpperCase();
+        weatherPill.textContent = w === "SUNNY" ? "☀️ יום שמש יפה" : w === "STORM" ? "⛈️ יום סערה (קצוות בלבד)" : "🌤️ יום רגיל";
+        weatherPill.className = "weather-pill " + (w === "SUNNY" ? "w-sunny" : w === "STORM" ? "w-storm" : "w-normal");
+        document.getElementById("alignTxt").textContent = `${s.alignCount ?? 2}/4`;
 
-        document.getElementById("evBadge").textContent = s.event;
-        const sideBadge = document.getElementById("sideBadge");
-        sideBadge.textContent = s.side === "BUY" ? "LONG" : s.side === "SELL" ? "SHORT" : "-";
-        sideBadge.className = "badge " + (s.side === "BUY" ? "buy-bg" : s.side === "SELL" ? "sell-bg" : "ev-bg");
-
-        const t = new Date(s.receivedAt).toLocaleTimeString("he-IL");
-        document.getElementById("metaTxt").textContent = `${s.symbol} | ${s.strategy} | ${t}`;
-        document.getElementById("actionTxt").textContent = getActionText(s);
-
-        const atrVal = s.atr5m ?? s.atr ?? null;
+        const atrVal = s.atr5m ?? null;
         document.getElementById("vAtr5m").textContent = atrVal !== null ? Number(atrVal).toFixed(2) : "-";
         document.getElementById("vAtmRec").textContent = getAtmRecommendation(atrVal, s.symbol);
+
+        const fb = document.getElementById("fishBadge");
+        fb.textContent = ev.label;
+        fb.className = "badge " + ev.badgeCls;
+        document.getElementById("scoreBadge").textContent = `${ev.score}/100`;
+        document.getElementById("evBadge").textContent = s.event;
+
+        const sb = document.getElementById("sideBadge");
+        sb.textContent = s.side === "BUY" ? "LONG" : s.side === "SELL" ? "SHORT" : "-";
+        sb.className = "badge " + (s.side === "BUY" ? "b-buy" : s.side === "SELL" ? "b-sell" : "b-ev");
+
+        const isHnt = s.strategy === "HUNTERS" || s.strategy === "GOLD" || s.strategy === "HUNTER";
+        document.getElementById("hunterStatusBadge").textContent = isHnt ? (s.tp2Reached ? "HUNTERS (אחרי TP2)" : "★ בעסקת HUNTERS") : "לא בעסקת HUNTERS";
+
+        document.getElementById("metaTxt").textContent = `${s.symbol} | ${s.strategy} | ${new Date(s.receivedAt).toLocaleTimeString("he-IL")}`;
+        tp2Banner.className = (s.tp2Reached || s.event === "TP2_HIT") ? "tp2-banner show" : "tp2-banner";
+
+        document.getElementById("powerTxt").textContent = ev.qty === 0 ? "חוזים מומלצים: 0 (דלג)" : `חוזים מומלצים: ${ev.qty} ${ev.isHalf ? "(חצי כוח)" : "(כוח מלא)"}`;
+        document.getElementById("riskTxt").textContent = `סיכון משוער: $${ev.riskUsd}`;
+        document.getElementById("actionTxt").textContent = getActionText(s, ev);
+
+        document.getElementById("lblEntry").textContent = isHnt ? "כניסה (חצי נר החץ)" : "כניסה (ENTRY)";
+        document.getElementById("lblSl").textContent = isHnt ? "סטופ לוס (2 נק' מהנר / TS)" : "סטופ לוס / TS";
+        document.getElementById("lblTp1").textContent = isHnt ? "יעד TP2 (בשעת החץ)" : "יעד 1 (TP1)";
+        document.getElementById("lblTp2").textContent = isHnt ? "יעד TP3 (בשעת החץ)" : "יעד 2 / 3 (מסלול מעל 1 ATR)";
 
         document.getElementById("vEntry").textContent = s.entry ?? "-";
         document.getElementById("vSl").textContent = s.sl ?? "-";
         document.getElementById("vTp1").textContent = s.tp1 ?? "-";
+        document.getElementById("vGoldTp").textContent = s.goldTp ?? "-";
         document.getElementById("vTp2").textContent = s.tp2 ?? "-";
+      } else {
+        card.className = "card";
+        tp2Banner.className = "tp2-banner";
+        document.getElementById("fishBadge").textContent = "ממתין";
+        document.getElementById("scoreBadge").textContent = "0/100";
+        document.getElementById("evBadge").textContent = "-";
+        document.getElementById("sideBadge").textContent = activeTab;
+        document.getElementById("actionTxt").textContent = `אין עדיין איתותים עבור ${activeTab}`;
       }
 
+      // לוח משני — כל הטריידים במקביל
       const tbody = document.getElementById("histBody");
-      tbody.innerHTML = (data.history || []).map(r => {
-        const rowAtr = r.atr5m ?? r.atr ?? null;
+      tbody.innerHTML = filtered.map(r => {
+        const ev = evaluateSignal(r, cfg);
+        const symShort = (r.symbol || "").includes("MES") ? "MES" : (r.symbol || "").includes("MNQ") ? "MNQ" : r.symbol;
+        const fishColor = ev.fish === "BLUEFIN TUNA" ? "#38bdf8" : ev.fish === "SALMON" ? "#4ade80" : ev.fish === "SARDINE" ? "#facc15" : "#f87171";
         return `
         <tr>
           <td>${new Date(r.receivedAt).toLocaleTimeString("he-IL")}</td>
-          <td>${r.event}</td>
-          <td style="color:${r.side === "BUY" ? "#4ade80" : "#f87171"};font-weight:700;">${r.side}</td>
+          <td style="font-weight:700;">${symShort}</td>
+          <td style="color:${fishColor};font-weight:700;">${ev.fish}</td>
+          <td style="font-weight:700;">${ev.score}</td>
           <td>${r.strategy}</td>
-          <td dir="ltr" style="color:#38bdf8;">${rowAtr !== null ? Number(rowAtr).toFixed(2) : "-"}</td>
+          <td>${r.event === "TP2_HIT" ? "🎯 TP2" : r.event}</td>
+          <td style="color:${r.side === "BUY" ? "#4ade80" : "#f87171"};font-weight:700;">${r.side}</td>
+          <td style="font-weight:700;">${ev.qty}</td>
           <td dir="ltr">${r.entry ?? "-"}</td>
-          <td dir="ltr">${r.sl ?? "-"}</td>
+          <td dir="ltr" style="color:#f87171;">${r.sl ?? "-"}</td>
           <td dir="ltr">${r.tp1 ?? "-"}</td>
+          <td dir="ltr" style="color:#facc15;">${r.goldTp ?? "-"}</td>
           <td dir="ltr">${r.tp2 ?? "-"}</td>
         </tr>`;
       }).join("");
+
+      buildJournal(data.history || [], cfg);
+    }
+
+    function buildJournal(history, cfg) {
+      cachedTrades = [];
+      let totalNet = 0, totalFees = 0, wins = 0;
+
+      history.filter(r => r.event === "EXIT" || r.event === "TP2_HIT" || r.tp2Reached).forEach(r => {
+        const ev = evaluateSignal(r, cfg);
+        const qty = ev.qty || cfg.fullContracts;
+        const entry = Number(r.entry);
+        const exit = Number(r.exitPrice ?? (r.event === "TP2_HIT" ? r.tp2 : r.sl));
+        if (!Number.isFinite(entry) || !Number.isFinite(exit)) return;
+        const pv = pointValue(r.symbol);
+        const pts = r.side === "BUY" ? (exit - entry) : (entry - exit);
+        const fee = qty * cfg.feePerSide * 2;
+        const net = (pts * pv * qty) - fee;
+        totalNet += net;
+        totalFees += fee;
+        if (net >= 0) wins++;
+        cachedTrades.push({
+          time: new Date(r.receivedAt).toLocaleString("he-IL"),
+          symbol: (r.symbol || "").includes("MES") ? "MES" : "MNQ",
+          fish: ev.fish,
+          score: ev.score,
+          strategy: r.strategy,
+          side: r.side,
+          qty,
+          entry,
+          exit,
+          fee: Number(fee.toFixed(2)),
+          net: Number(net.toFixed(2)),
+        });
+      });
+
+      document.getElementById("jCount").textContent = cachedTrades.length;
+      document.getElementById("jWinRate").textContent = cachedTrades.length ? Math.round((wins / cachedTrades.length) * 100) + "%" : "0%";
+      const netEl = document.getElementById("jNet");
+      netEl.textContent = (totalNet >= 0 ? "+$" : "-$") + Math.abs(totalNet).toFixed(2);
+      netEl.style.color = totalNet >= 0 ? "#4ade80" : "#f87171";
+      document.getElementById("jFees").textContent = "$" + totalFees.toFixed(2);
+
+      document.getElementById("journalBody").innerHTML = cachedTrades.map(t => `
+        <tr>
+          <td>${t.time}</td>
+          <td>${t.symbol}</td>
+          <td>${t.fish}</td>
+          <td>${t.score}</td>
+          <td>${t.strategy}</td>
+          <td>${t.side}</td>
+          <td>${t.qty}</td>
+          <td dir="ltr">${t.entry}</td>
+          <td dir="ltr">${t.exit}</td>
+          <td dir="ltr" style="color:#fb923c;">-$${t.fee.toFixed(2)}</td>
+          <td dir="ltr" style="color:${t.net >= 0 ? "#4ade80" : "#f87171"};font-weight:700;">${t.net >= 0 ? "+" : ""}$${t.net.toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function openJournal() { document.getElementById("journalModal").classList.add("open"); }
+    function closeJournal() { document.getElementById("journalModal").classList.remove("open"); }
+
+    function exportCSV() {
+      const headers = ["שעה","סימול","דג","ציון","אסטרטגיה","כיוון","חוזים","כניסה","יציאה","עמלה","רווח/הפסד נטו"];
+      const rows = cachedTrades.map(t => [t.time, t.symbol, t.fish, t.score, t.strategy, t.side, t.qty, t.entry, t.exit, t.fee, t.net]);
+      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "BLUEFIN_TUNA_journal.csv";
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     async function poll() {
@@ -219,6 +588,7 @@
       }
     }
 
+    loadSettings();
     poll();
     setInterval(poll, 2000);
   </script>
