@@ -70,7 +70,6 @@
     th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #1e3a5f; white-space: nowrap; }
     th { background: #07111f; color: #94a3b8; }
 
-    /* Modal יומן עסקאות */
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); z-index: 999; padding: 20px; overflow-y: auto; }
     .modal-backdrop.open { display: flex; justify-content: center; align-items: flex-start; }
     .modal { background: #0f1c2e; border: 1px solid #38bdf8; border-radius: 14px; max-width: 1020px; width: 100%; padding: 20px; }
@@ -123,7 +122,6 @@
       <button class="tab-btn hunters-tab" id="tab-HUNTERS" onclick="setTab('HUNTERS')">HUNTERS</button>
     </div>
 
-    <!-- לוח ראשי -->
     <div class="card" id="mainCard">
       <div class="badge-row">
         <span class="badge b-ev" id="fishBadge">ממתין</span>
@@ -140,7 +138,10 @@
 
       <div class="power-bar">
         <span id="powerTxt">חוזים מומלצים: -</span>
-        <span id="riskTxt" dir="ltr" style="color:#38bdf8;">סיכון משוער: -</span>
+        <span style="display:flex;gap:14px;flex-wrap:wrap;" dir="ltr">
+          <span id="riskTxt" style="color:#f87171;">סיכון: -</span>
+          <span id="rewardTxt" style="color:#4ade80;">רווח צפוי: -</span>
+        </span>
       </div>
 
       <div class="action-box" id="actionTxt">המתן לאיתות חדש מ-TradingView</div>
@@ -169,7 +170,6 @@
       </div>
     </div>
 
-    <!-- לוח משני: מציג תמיד את כל הטריידים במקביל -->
     <h3 style="margin: 0 0 8px 0; font-size: 15px; color: #cbd5e1;">לוח משני — כל הטריידים במקביל (תמיד פתוח)</h3>
     <div class="table-wrap">
       <table>
@@ -195,7 +195,6 @@
     </div>
   </div>
 
-  <!-- חלון יומן עסקאות -->
   <div class="modal-backdrop" id="journalModal" onclick="if(event.target===this) closeJournal()">
     <div class="modal">
       <div class="modal-head">
@@ -305,38 +304,32 @@
       return (symbol || "").toUpperCase().includes("MES") ? 5.0 : 2.0;
     }
 
-    // מנוע הציון ומיתוג הדגים (0–100)
     function evaluateSignal(s, cfg) {
-      if (!s) return { score: 0, fish: "PUFFERFISH", label: "🐡 אבו נפחה רעיל", cls: "fish-puffer", badgeCls: "b-puffer", qty: 0, riskUsd: 0, isHalf: false };
+      if (!s) return { score: 0, fish: "PUFFERFISH", label: "🐡 אבו נפחה רעיל", cls: "fish-puffer", badgeCls: "b-puffer", qty: 0, riskUsd: 0, rewardUsd: 0, isHalf: false };
       let score = 0;
 
-      // 1. איכות איתות (35 נק')
       const isHnt = s.strategy === "HUNTERS" || s.strategy === "GOLD" || s.strategy === "HUNTER";
       if (isHnt && !s.tp2Reached) score += 35;
       else if (isHnt && s.tp2Reached && !s.tp3Reached) score += 25;
       else if (s.strategy === "CLASSIC_HA" || s.strategy === "SHNAYDEN") score += 20;
       else score += 15;
 
-      // 2. מזג אוויר (25 נק')
       const weather = (s.weather || "NORMAL").toUpperCase();
       if (weather === "SUNNY") score += 25;
       else if (weather === "NORMAL") score += 15;
       else if (weather === "STORM" && s.atEdge) score += 10;
 
-      // 3. התלכדות כיוונים 0–4 (25 נק')
       const align = Number.isFinite(Number(s.alignCount)) ? Number(s.alignCount) : 2;
       if (align >= 4) score += 25;
       else if (align === 3) score += 18;
       else if (align === 2) score += 10;
 
-      // 4. זרימת כסף (15 נק')
       const flow = (s.flowQuality || "NEUTRAL").toUpperCase();
       if (flow === "REAL") score += 15;
       else if (flow === "NEUTRAL" || flow === "WEAK") score += 8;
 
       if (s.tooExtended) score -= 15;
 
-      // חוק סערה: רק מהקצה + לפחות 2/4 אישורים
       let stormBlock = false;
       if (weather === "STORM" && (!s.atEdge || align < 2)) {
         stormBlock = true;
@@ -345,7 +338,6 @@
 
       score = Math.max(0, Math.min(100, score));
 
-      // חישוב דג וכמות חוזים
       let fish = "PUFFERFISH", label = "🐡 PUFFERFISH (רעיל)", cls = "fish-puffer", badgeCls = "b-puffer", factor = 0;
       if (!stormBlock && weather !== "STORM" && score >= 80) {
         fish = "BLUEFIN TUNA"; label = "🐋 BLUEFIN TUNA"; cls = "fish-bluefin"; badgeCls = "b-bluefin"; factor = 1.0;
@@ -355,7 +347,6 @@
         fish = "SARDINE"; label = "🐠 SARDINE"; cls = "fish-sardine"; badgeCls = "b-sardine"; factor = 0.5;
       }
 
-      // חוק חצי כוח אחרי TP2/TP3
       const isHalf = Boolean(s.tp2Reached || s.tp3Reached);
       if (isHalf && factor > 0.5) factor = 0.5;
 
@@ -364,7 +355,11 @@
       const dist = (s.entry !== null && s.sl !== null) ? Math.abs(Number(s.entry) - Number(s.sl)) : 0;
       const riskUsd = Math.round(dist * pv * qty);
 
-      return { score, fish, label, cls, badgeCls, qty, riskUsd, isHalf };
+      const targetForReward = (weather === "STORM" && s.goldTp !== null) ? Number(s.goldTp) : Number(s.tp2 ?? s.tp1);
+      const rewardDist = (s.entry !== null && Number.isFinite(targetForReward)) ? Math.abs(targetForReward - Number(s.entry)) : 0;
+      const rewardUsd = Math.round(rewardDist * pv * qty);
+
+      return { score, fish, label, cls, badgeCls, qty, riskUsd, rewardUsd, isHalf };
     }
 
     function getAtmRecommendation(atr, symbol) {
@@ -390,7 +385,7 @@
       if (s.event === "TP1_BE") return "TP1 פגע! הזז סטופ למחיר הכניסה (BE)";
       if (s.event === "CANCEL") return "בטל את פקודת ה-Limit הממתינה";
       if (s.event === "EXIT") return "העסקה נסגרה — ודא שאין פקודות פתוחות";
-      if (s.strategy === "HUNTERS") return s.side === "BUY" ? "חץ HUNTERS לונג — כניסה חצי נר, SL 2 נק' מתחת" : "חץ HUNTERS שורט — כניסה חצי נר, SL 2 נק' מעל";
+      if (s.strategy === "HUNTERS" || s.strategy === "HUNTER") return s.side === "BUY" ? "חץ HUNTERS לונג — כניסה חצי נר, SL 2 נק' מתחת" : "חץ HUNTERS שורט — כניסה חצי נר, SL 2 נק' מעל";
       if (s.event === "LIMIT_FILLED") return "פקודת ה-Limit נתפסה — העסקה פעילה";
       return s.side === "BUY" ? "פתח עסקת קנייה (LONG) עם ATM" : "פתח עסקת מכירה (SHORT) עם ATM";
     }
@@ -404,9 +399,9 @@
     function pickMainSignal(list, cfg) {
       if (!list.length) return null;
       if (cfg.priority === "HUNTERS") {
-        const hntActive = list.find(r => (r.strategy === "HUNTERS" || r.strategy === "GOLD") && !r.tp2Reached && r.event !== "EXIT" && r.event !== "CANCEL");
+        const hntActive = list.find(r => (r.strategy === "HUNTERS" || r.strategy === "GOLD" || r.strategy === "HUNTER") && !r.tp2Reached && r.event !== "EXIT" && r.event !== "CANCEL");
         if (hntActive) return hntActive;
-        const hntTp3 = list.find(r => (r.strategy === "HUNTERS" || r.strategy === "GOLD") && !r.tp3Reached && r.event !== "EXIT" && r.event !== "CANCEL");
+        const hntTp3 = list.find(r => (r.strategy === "HUNTERS" || r.strategy === "GOLD" || r.strategy === "HUNTER") && !r.tp3Reached && r.event !== "EXIT" && r.event !== "CANCEL");
         if (hntTp3) return hntTp3;
       }
       return list[0];
@@ -455,7 +450,8 @@
         tp2Banner.className = (s.tp2Reached || s.event === "TP2_HIT") ? "tp2-banner show" : "tp2-banner";
 
         document.getElementById("powerTxt").textContent = ev.qty === 0 ? "חוזים מומלצים: 0 (דלג)" : `חוזים מומלצים: ${ev.qty} ${ev.isHalf ? "(חצי כוח)" : "(כוח מלא)"}`;
-        document.getElementById("riskTxt").textContent = `סיכון משוער: $${ev.riskUsd}`;
+        document.getElementById("riskTxt").textContent = `סיכון: $${ev.riskUsd}`;
+        document.getElementById("rewardTxt").textContent = `רווח צפוי: +$${ev.rewardUsd}`;
         document.getElementById("actionTxt").textContent = getActionText(s, ev);
 
         document.getElementById("lblEntry").textContent = isHnt ? "כניסה (חצי נר החץ)" : "כניסה (ENTRY)";
@@ -478,7 +474,6 @@
         document.getElementById("actionTxt").textContent = `אין עדיין איתותים עבור ${activeTab}`;
       }
 
-      // לוח משני — כל הטריידים במקביל
       const tbody = document.getElementById("histBody");
       tbody.innerHTML = filtered.map(r => {
         const ev = evaluateSignal(r, cfg);
